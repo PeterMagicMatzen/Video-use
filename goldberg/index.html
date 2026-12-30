@@ -13,7 +13,7 @@ nav button:hover{background:var(--line)}nav button.on{background:var(--ac);color
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .ctl button,.ctl a{font:inherit;border:1px solid var(--ac);background:var(--ac);color:var(--bg);padding:7px 14px;border-radius:6px;cursor:pointer;text-decoration:none}
-.ctl button.sec{background:none;color:var(--ac)}label{color:var(--mut);font-size:.9rem;white-space:nowrap}
+.ctl button.sec{background:none;color:var(--ac)}.ctl button:disabled{opacity:.5;cursor:default}label{color:var(--mut);font-size:.9rem;white-space:nowrap}
 input[type=range]{flex:1;min-width:140px;accent-color:var(--ac)}
 .sheet{width:100%;display:block;background:#fff;border-radius:4px;margin:8px 0}
 #st{color:var(--mut);font-size:.9rem}footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font-size:.85rem}
@@ -39,7 +39,8 @@ Notensatz: Knute Snortum (<a href="https://github.com/ksnortum/bach-goldberg">ba
 Die Seitenanzeige folgt dem Fortschritt nur ungefähr.</footer>
 <script>
 const ITEMS=[{"name": "Aria", "midi": "midi/aria.mid", "pages": [1]}, {"name": "Variation 1", "midi": "midi/01.mid", "pages": [2, 3]}, {"name": "Variation 2", "midi": "midi/02.mid", "pages": [4, 5]}, {"name": "Variation 3", "midi": "midi/03.mid", "pages": [6, 7]}, {"name": "Variation 4", "midi": "midi/04.mid", "pages": [8]}, {"name": "Variation 5", "midi": "midi/05.mid", "pages": [9, 10]}, {"name": "Variation 6", "midi": "midi/06.mid", "pages": [11]}, {"name": "Variation 7", "midi": "midi/07.mid", "pages": [12]}, {"name": "Variation 8", "midi": "midi/08.mid", "pages": [13, 14]}, {"name": "Variation 9", "midi": "midi/09.mid", "pages": [15]}, {"name": "Variation 10", "midi": "midi/10.mid", "pages": [16]}, {"name": "Variation 11", "midi": "midi/11.mid", "pages": [17, 18]}, {"name": "Variation 12", "midi": "midi/12.mid", "pages": [19, 20]}, {"name": "Variation 13", "midi": "midi/13.mid", "pages": [21, 22, 23]}, {"name": "Variation 14", "midi": "midi/14.mid", "pages": [24, 25]}, {"name": "Variation 15", "midi": "midi/15.mid", "pages": [26, 27]}, {"name": "Variation 16", "midi": "midi/16.mid", "pages": [28, 29]}, {"name": "Variation 17", "midi": "midi/17.mid", "pages": [30, 31]}, {"name": "Variation 18", "midi": "midi/18.mid", "pages": [32]}, {"name": "Variation 19", "midi": "midi/19.mid", "pages": [33]}, {"name": "Variation 20", "midi": "midi/20.mid", "pages": [34, 35]}, {"name": "Variation 21", "midi": "midi/21.mid", "pages": [36, 37]}, {"name": "Variation 22", "midi": "midi/22.mid", "pages": [38]}, {"name": "Variation 23", "midi": "midi/23.mid", "pages": [39, 40]}, {"name": "Variation 24", "midi": "midi/24.mid", "pages": [41, 42]}, {"name": "Variation 25", "midi": "midi/25.mid", "pages": [43, 44, 45]}, {"name": "Variation 26", "midi": "midi/26.mid", "pages": [46, 47]}, {"name": "Variation 27", "midi": "midi/27.mid", "pages": [48, 49]}, {"name": "Variation 28", "midi": "midi/28.mid", "pages": [50, 51, 52]}, {"name": "Variation 29", "midi": "midi/29.mid", "pages": [53, 54]}, {"name": "Variation 30", "midi": "midi/30.mid", "pages": [55]}, {"name": "Aria da capo", "midi": "midi/aria.mid", "pages": [56]}];
-let cur=0,ev=[],dur=0,ctx=null,t0=0,off=0,playing=false,timer=null,voices=[];
+let cur=0,ev=[],dur=0,ctx=null,out=null,tg=[],t0=0,off=0,playing=false,timer=null,next=0,loadId=0,rate=1;
+const AHEAD=1.5;
 const $=id=>document.getElementById(id);
 function parseMidi(buf){const d=new DataView(buf);let p=0;const u32=()=>{const v=d.getUint32(p);p+=4;return v},u16=()=>{const v=d.getUint16(p);p+=2;return v};
  p+=4;u32();u16();const n=u16(),tpq=u16();const notes=[],tempos=[[0,500000]];
@@ -54,37 +55,49 @@ function parseMidi(buf){const d=new DataView(buf);let p=0;const u32=()=>{const v
   p=end}
  tempos.sort((a,b)=>a[0]-b[0]);
  const sec=tk=>{let s=0,lt=0,tp=500000;for(const[x,v]of tempos){if(x>=tk)break;s+=(x-lt)*tp/1e6/tpq;lt=x;tp=v}return s+(tk-lt)*tp/1e6/tpq};
- return notes.map(o=>({s:sec(o.tick),e:sec(o.end),n:o.n,tr:o.tr}));}
+ return notes.map(o=>({s:sec(o.tick),e:sec(o.end),n:o.n,tr:o.tr})).sort((a,b)=>a.s-b.s);}
 function freq(n){return 440*Math.pow(2,(n-69)/12)}
-function organ(note,when,len,trk){const g=ctx.createGain();const f=freq(note.n);
+function organ(note,when,len){when=Math.max(when,ctx.currentTime);const g=ctx.createGain();const f=freq(note.n);
  const parts=note.n<48?[[0.5,.5],[1,1],[2,.35]]:[[1,1],[2,.5],[3,.25],[4,.18],[0.5,.2]];
  for(const[m,a]of parts){const o=ctx.createOscillator(),h=ctx.createGain();o.type='sine';o.frequency.value=f*m;h.gain.value=a*.12;o.connect(h);h.connect(g);o.start(when);o.stop(when+len+.08)}
  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(1,when+.012);g.gain.setValueAtTime(1,when+len);g.gain.linearRampToValueAtTime(0,when+len+.07);
- g.connect(ctx.destination)}
-async function load(i){stop();cur=i;const it=ITEMS[i];
+ g.connect(tg[note.tr]||out)}
+async function load(i){stop();cur=i;const it=ITEMS[i],id=++loadId;
  document.querySelectorAll('nav button').forEach((b,k)=>b.classList.toggle('on',k==i));
  $('dl').href=it.midi;$('dl').download=it.midi.split('/').pop();
  $('pages').innerHTML=it.pages.map(n=>`<img class="sheet" loading="lazy" alt="${it.name}, Seite ${n}" src="pages/p-${String(n).padStart(2,'0')}.jpg">`).join('');
- $('st').textContent='Lade …';
- const r=await fetch(it.midi);ev=parseMidi(await r.arrayBuffer());dur=Math.max(...ev.map(e=>e.e));off=0;
- $('pos').value=0;$('st').textContent='0:00 / '+fmt(dur);}
+ $('st').textContent='Lade …';ev=[];dur=0;$('play').disabled=true;
+ try{const r=await fetch(it.midi);if(!r.ok)throw new Error('HTTP '+r.status);const notes=parseMidi(await r.arrayBuffer());
+  if(id!=loadId)return;ev=notes;dur=Math.max(0,...ev.map(e=>e.e));off=0;
+  $('pos').value=0;$('st').textContent='0:00 / '+fmt(dur);$('play').disabled=!ev.length}
+ catch(err){if(id==loadId)$('st').textContent='MIDI-Datei konnte nicht geladen werden ('+err.message+')'}}
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function sp(){return $('tempo').value/100}
-function start(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state=='suspended')ctx.resume();
- const now=ctx.currentTime+.1,r=sp();t0=now-off/r;
- for(const e of ev){if(e.e<off||!$('m'+(e.tr-1))?.checked)continue;
-  const s=Math.max(e.s,off);organ(e,t0+s/r,Math.max(.05,(e.e-s)/r),e.tr)}
- playing=true;$('play').textContent='❚❚ Pause';
- timer=setInterval(()=>{const p=(ctx.currentTime-t0)*r;if(p>=dur){stop();return}
+// Spur 1 = rechte Hand, 2 = linke Hand, 3 = Pedal; jede Spur hat einen eigenen Lautstärkeregler (Häkchen).
+const on=tr=>!!$('m'+(tr-1))?.checked;
+function mute(){if(ctx)for(let tr=1;tr<=3;tr++)tg[tr].gain.setTargetAtTime(on(tr)?1:0,ctx.currentTime,.01)}
+// Noten nur kurz im Voraus planen (statt alle auf einmal): schont Handys.
+function pump(){const r=rate,lim=(ctx.currentTime+AHEAD-t0)*r;
+ while(next<ev.length&&ev[next].s<=lim){const e=ev[next++];organ(e,t0+e.s/r,Math.max(.05,(e.e-e.s)/r))}}
+function start(){if(!ev.length)return;
+ if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(_){} // iPhone: auch bei Stummschalter
+ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state=='suspended')ctx.resume();
+ const comp=ctx.createDynamicsCompressor();out=ctx.createGain();out.gain.value=.8;out.connect(comp);comp.connect(ctx.destination);
+ for(let tr=1;tr<=3;tr++){tg[tr]=ctx.createGain();tg[tr].gain.value=on(tr)?1:0;tg[tr].connect(out)}
+ const now=ctx.currentTime+.1,r=rate=sp();t0=now-off/r;next=0;
+ while(next<ev.length&&ev[next].s<off){const e=ev[next++];if(e.e>off)organ(e,now,Math.max(.05,(e.e-off)/r))}
+ pump();playing=true;$('play').textContent='❚❚ Pause';
+ timer=setInterval(()=>{const p=(ctx.currentTime-t0)*r;if(p>=dur){stop();return}pump();
   $('pos').value=1000*p/dur;$('st').textContent=fmt(p)+' / '+fmt(dur);
   const imgs=document.querySelectorAll('.sheet');const k=Math.min(imgs.length-1,Math.floor(p/dur*imgs.length));
   if(k!=window._k){window._k=k;if(imgs.length>1)imgs[k].scrollIntoView({block:'nearest',behavior:'smooth'})}},150)}
-function pause(){if(!playing)return;off=(ctx.currentTime-t0)*sp();halt()}
+function pause(){if(!playing)return;off=Math.max(0,(ctx.currentTime-t0)*rate);halt()}
 function halt(){clearInterval(timer);playing=false;$('play').textContent='▶ Abspielen';if(ctx){ctx.close();ctx=null}}
 function stop(){halt();off=0;window._k=-1;if($('pos')){$('pos').value=0;if(dur)$('st').textContent='0:00 / '+fmt(dur)}}
 $('play').onclick=()=>playing?pause():start();$('stop').onclick=stop;
 $('pos').oninput=()=>{const was=playing;if(was)pause();off=dur*$('pos').value/1000;$('st').textContent=fmt(off)+' / '+fmt(dur);if(was)start()};
-['m0','m1','m2','tempo'].forEach(id=>$(id).onchange=()=>{if(playing){pause();start()}});
+['m0','m1','m2'].forEach(id=>$(id).onchange=mute);
+$('tempo').onchange=()=>{if(playing){pause();start()}};
 $('list').innerHTML=ITEMS.map((it,i)=>`<button>${it.name}</button>`).join('');
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>load(i));
 load(0);
