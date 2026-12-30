@@ -1,0 +1,305 @@
+[
+ {
+  "id": "aria",
+  "title": "Aria",
+  "sub": "Aria da capo am Ende wiederholt",
+  "pages": [
+   "aria-1.png"
+  ],
+  "midi": "midi/aria.mid"
+ },
+ {
+  "id": "01",
+  "title": "Variation 1",
+  "sub": "",
+  "pages": [
+   "01-1.png",
+   "01-2.png"
+  ],
+  "midi": "midi/01.mid"
+ },
+ {
+  "id": "02",
+  "title": "Variation 2",
+  "sub": "",
+  "pages": [
+   "02-1.png",
+   "02-2.png"
+  ],
+  "midi": "midi/02.mid"
+ },
+ {
+  "id": "03",
+  "title": "Variation 3",
+  "sub": "Canone all'Unisono",
+  "pages": [
+   "03-1.png",
+   "03-2.png"
+  ],
+  "midi": "midi/03.mid"
+ },
+ {
+  "id": "04",
+  "title": "Variation 4",
+  "sub": "",
+  "pages": [
+   "04-1.png"
+  ],
+  "midi": "midi/04.mid"
+ },
+ {
+  "id": "05",
+  "title": "Variation 5",
+  "sub": "",
+  "pages": [
+   "05-1.png",
+   "05-2.png"
+  ],
+  "midi": "midi/05.mid"
+ },
+ {
+  "id": "06",
+  "title": "Variation 6",
+  "sub": "Canone alla Seconda",
+  "pages": [
+   "06-1.png"
+  ],
+  "midi": "midi/06.mid"
+ },
+ {
+  "id": "07",
+  "title": "Variation 7",
+  "sub": "",
+  "pages": [
+   "07-1.png"
+  ],
+  "midi": "midi/07.mid"
+ },
+ {
+  "id": "08",
+  "title": "Variation 8",
+  "sub": "",
+  "pages": [
+   "08-1.png",
+   "08-2.png"
+  ],
+  "midi": "midi/08.mid"
+ },
+ {
+  "id": "09",
+  "title": "Variation 9",
+  "sub": "Canone alla Terza",
+  "pages": [
+   "09-1.png"
+  ],
+  "midi": "midi/09.mid"
+ },
+ {
+  "id": "10",
+  "title": "Variation 10",
+  "sub": "",
+  "pages": [
+   "10-1.png"
+  ],
+  "midi": "midi/10.mid"
+ },
+ {
+  "id": "11",
+  "title": "Variation 11",
+  "sub": "",
+  "pages": [
+   "11-1.png",
+   "11-2.png"
+  ],
+  "midi": "midi/11.mid"
+ },
+ {
+  "id": "12",
+  "title": "Variation 12",
+  "sub": "Canone alla Quarta",
+  "pages": [
+   "12-1.png",
+   "12-2.png"
+  ],
+  "midi": "midi/12.mid"
+ },
+ {
+  "id": "13",
+  "title": "Variation 13",
+  "sub": "",
+  "pages": [
+   "13-1.png",
+   "13-2.png",
+   "13-3.png"
+  ],
+  "midi": "midi/13.mid"
+ },
+ {
+  "id": "14",
+  "title": "Variation 14",
+  "sub": "",
+  "pages": [
+   "14-1.png",
+   "14-2.png"
+  ],
+  "midi": "midi/14.mid"
+ },
+ {
+  "id": "15",
+  "title": "Variation 15",
+  "sub": "Canone alla Quinta",
+  "pages": [
+   "15-1.png",
+   "15-2.png"
+  ],
+  "midi": "midi/15.mid"
+ },
+ {
+  "id": "16",
+  "title": "Variation 16",
+  "sub": "",
+  "pages": [
+   "16-1.png",
+   "16-2.png"
+  ],
+  "midi": "midi/16.mid"
+ },
+ {
+  "id": "17",
+  "title": "Variation 17",
+  "sub": "",
+  "pages": [
+   "17-1.png",
+   "17-2.png"
+  ],
+  "midi": "midi/17.mid"
+ },
+ {
+  "id": "18",
+  "title": "Variation 18",
+  "sub": "Canone alla Sesta",
+  "pages": [
+   "18-1.png"
+  ],
+  "midi": "midi/18.mid"
+ },
+ {
+  "id": "19",
+  "title": "Variation 19",
+  "sub": "",
+  "pages": [
+   "19-1.png"
+  ],
+  "midi": "midi/19.mid"
+ },
+ {
+  "id": "20",
+  "title": "Variation 20",
+  "sub": "",
+  "pages": [
+   "20-1.png",
+   "20-2.png"
+  ],
+  "midi": "midi/20.mid"
+ },
+ {
+  "id": "21",
+  "title": "Variation 21",
+  "sub": "Canone alla Settima",
+  "pages": [
+   "21-1.png",
+   "21-2.png"
+  ],
+  "midi": "midi/21.mid"
+ },
+ {
+  "id": "22",
+  "title": "Variation 22",
+  "sub": "",
+  "pages": [
+   "22-1.png"
+  ],
+  "midi": "midi/22.mid"
+ },
+ {
+  "id": "23",
+  "title": "Variation 23",
+  "sub": "",
+  "pages": [
+   "23-1.png",
+   "23-2.png"
+  ],
+  "midi": "midi/23.mid"
+ },
+ {
+  "id": "24",
+  "title": "Variation 24",
+  "sub": "Canone all'Ottava",
+  "pages": [
+   "24-1.png",
+   "24-2.png"
+  ],
+  "midi": "midi/24.mid"
+ },
+ {
+  "id": "25",
+  "title": "Variation 25",
+  "sub": "",
+  "pages": [
+   "25-1.png",
+   "25-2.png",
+   "25-3.png"
+  ],
+  "midi": "midi/25.mid"
+ },
+ {
+  "id": "26",
+  "title": "Variation 26",
+  "sub": "",
+  "pages": [
+   "26-1.png",
+   "26-2.png"
+  ],
+  "midi": "midi/26.mid"
+ },
+ {
+  "id": "27",
+  "title": "Variation 27",
+  "sub": "Canone alla Nona",
+  "pages": [
+   "27-1.png",
+   "27-2.png"
+  ],
+  "midi": "midi/27.mid"
+ },
+ {
+  "id": "28",
+  "title": "Variation 28",
+  "sub": "",
+  "pages": [
+   "28-1.png",
+   "28-2.png",
+   "28-3.png"
+  ],
+  "midi": "midi/28.mid"
+ },
+ {
+  "id": "29",
+  "title": "Variation 29",
+  "sub": "",
+  "pages": [
+   "29-1.png",
+   "29-2.png"
+  ],
+  "midi": "midi/29.mid"
+ },
+ {
+  "id": "30",
+  "title": "Variation 30",
+  "sub": "Quodlibet",
+  "pages": [
+   "30-1.png"
+  ],
+  "midi": "midi/30.mid"
+ }
+]

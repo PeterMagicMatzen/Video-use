@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goldberg-Variationen für Orgel</title>
+<style>
+:root{--bg:#f6f3ec;--fg:#1d1b17;--mut:#6b655a;--ac:#7a3b1d;--card:#fffdf8;--line:#ddd5c4}
+@media(prefers-color-scheme:dark){:root{--bg:#17150f;--fg:#efe9db;--mut:#a39b88;--ac:#e0a070;--card:#201d15;--line:#3a3528}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Georgia,serif}
+header{padding:20px 16px 8px;max-width:1100px;margin:auto}h1{margin:0;font-size:1.6rem}
+header p{color:var(--mut);margin:.3em 0}main{max-width:1100px;margin:auto;padding:0 16px 40px;display:grid;grid-template-columns:230px 1fr;gap:16px}
+nav{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;max-height:80vh;overflow:auto;position:sticky;top:8px;align-self:start}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--fg);padding:8px 10px;border-radius:6px;font:inherit;cursor:pointer}
+nav button:hover{background:var(--line)}nav button.on{background:var(--ac);color:var(--bg)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ctl button,.ctl a{font:inherit;border:1px solid var(--ac);background:var(--ac);color:var(--bg);padding:7px 14px;border-radius:6px;cursor:pointer;text-decoration:none}
+.ctl button.sec{background:none;color:var(--ac)}label{color:var(--mut);font-size:.9rem;white-space:nowrap}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--ac)}
+.sheet{width:100%;display:block;background:#fff;border-radius:4px;margin:8px 0}
+#st{color:var(--mut);font-size:.9rem}footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font-size:.85rem}
+footer a{color:var(--ac)}@media(max-width:760px){main{grid-template-columns:1fr}nav{position:static;max-height:200px}}
+</style></head><body>
+<header><h1>Goldberg-Variationen für Orgel</h1>
+<p>Aria, Variation 1–30, Aria da capo – Manual und Pedal, zum Mitlesen und Anhören.</p></header>
+<main>
+<nav id="list"></nav>
+<section class="panel">
+ <div class="ctl"><button id="play">▶ Abspielen</button><button id="stop" class="sec">■ Stopp</button>
+  <label><input type="checkbox" id="m0" checked> Rechte Hand</label>
+  <label><input type="checkbox" id="m1" checked> Linke Hand</label>
+  <label><input type="checkbox" id="m2" checked> Pedal</label>
+  <label>Tempo <input type="range" id="tempo" min="50" max="150" value="100" style="min-width:90px;flex:none;width:90px"></label>
+  <a id="dl" download>MIDI laden</a></div>
+ <div class="ctl"><input type="range" id="pos" min="0" max="1000" value="0"><span id="st">–</span></div>
+ <div id="pages"></div>
+</section></main>
+<footer>Der Klang kommt hier aus einem einfachen Orgel-Synthesizer im Browser. Für echten Orgelklang die MIDI-Dateien in
+<a href="../masterpiece/">Masterpiece</a> (Sample-Player, GPL-3.0, benötigt ein Orgel-Sample-Set auf dem Rechner) laden – Masterpiece selbst läuft nicht im Browser.<br>
+Notensatz: Knute Snortum (<a href="https://github.com/ksnortum/bach-goldberg">bach-goldberg</a>, CC BY-SA 4.0). Pedal: Christoph Keil (1. Teil), 2. Teil nach Middelschulte (B-Note 16760).
+Die Seitenanzeige folgt dem Fortschritt nur ungefähr.</footer>
+<script>
+const ITEMS=[{"name": "Aria", "midi": "midi/aria.mid", "pages": [1]}, {"name": "Variation 1", "midi": "midi/01.mid", "pages": [2, 3]}, {"name": "Variation 2", "midi": "midi/02.mid", "pages": [4, 5]}, {"name": "Variation 3", "midi": "midi/03.mid", "pages": [6, 7]}, {"name": "Variation 4", "midi": "midi/04.mid", "pages": [8]}, {"name": "Variation 5", "midi": "midi/05.mid", "pages": [9, 10]}, {"name": "Variation 6", "midi": "midi/06.mid", "pages": [11]}, {"name": "Variation 7", "midi": "midi/07.mid", "pages": [12]}, {"name": "Variation 8", "midi": "midi/08.mid", "pages": [13, 14]}, {"name": "Variation 9", "midi": "midi/09.mid", "pages": [15]}, {"name": "Variation 10", "midi": "midi/10.mid", "pages": [16]}, {"name": "Variation 11", "midi": "midi/11.mid", "pages": [17, 18]}, {"name": "Variation 12", "midi": "midi/12.mid", "pages": [19, 20]}, {"name": "Variation 13", "midi": "midi/13.mid", "pages": [21, 22, 23]}, {"name": "Variation 14", "midi": "midi/14.mid", "pages": [24, 25]}, {"name": "Variation 15", "midi": "midi/15.mid", "pages": [26, 27]}, {"name": "Variation 16", "midi": "midi/16.mid", "pages": [28, 29]}, {"name": "Variation 17", "midi": "midi/17.mid", "pages": [30, 31]}, {"name": "Variation 18", "midi": "midi/18.mid", "pages": [32]}, {"name": "Variation 19", "midi": "midi/19.mid", "pages": [33]}, {"name": "Variation 20", "midi": "midi/20.mid", "pages": [34, 35]}, {"name": "Variation 21", "midi": "midi/21.mid", "pages": [36, 37]}, {"name": "Variation 22", "midi": "midi/22.mid", "pages": [38]}, {"name": "Variation 23", "midi": "midi/23.mid", "pages": [39, 40]}, {"name": "Variation 24", "midi": "midi/24.mid", "pages": [41, 42]}, {"name": "Variation 25", "midi": "midi/25.mid", "pages": [43, 44, 45]}, {"name": "Variation 26", "midi": "midi/26.mid", "pages": [46, 47]}, {"name": "Variation 27", "midi": "midi/27.mid", "pages": [48, 49]}, {"name": "Variation 28", "midi": "midi/28.mid", "pages": [50, 51, 52]}, {"name": "Variation 29", "midi": "midi/29.mid", "pages": [53, 54]}, {"name": "Variation 30", "midi": "midi/30.mid", "pages": [55]}, {"name": "Aria da capo", "midi": "midi/aria.mid", "pages": [56]}];
+let cur=0,ev=[],dur=0,ctx=null,t0=0,off=0,playing=false,timer=null,voices=[];
+const $=id=>document.getElementById(id);
+function parseMidi(buf){const d=new DataView(buf);let p=0;const u32=()=>{const v=d.getUint32(p);p+=4;return v},u16=()=>{const v=d.getUint16(p);p+=2;return v};
+ p+=4;u32();u16();const n=u16(),tpq=u16();const notes=[],tempos=[[0,500000]];
+ for(let t=0;t<n;t++){p+=4;const len=u32(),end=p+len;let tick=0,rs=0;
+  const vl=()=>{let v=0,b;do{b=d.getUint8(p++);v=(v<<7)|(b&127)}while(b&128);return v};
+  const on={};
+  while(p<end){tick+=vl();let s=d.getUint8(p);if(s<128)s=rs;else p++;
+   if(s==255){const ty=d.getUint8(p++),l=vl();if(ty==81)tempos.push([tick,(d.getUint8(p)<<16)|(d.getUint8(p+1)<<8)|d.getUint8(p+2)]);p+=l}
+   else if(s==240||s==247){p+=vl()}
+   else{rs=s;const k=s&240,a=d.getUint8(p++),b=k==192||k==208?0:d.getUint8(p++);
+    if(k==144&&b>0){on[a]=tick}else if(k==128||(k==144&&b==0)){if(on[a]!==undefined){notes.push({tick:on[a],end:tick,n:a,tr:t});delete on[a]}}}}
+  p=end}
+ tempos.sort((a,b)=>a[0]-b[0]);
+ const sec=tk=>{let s=0,lt=0,tp=500000;for(const[x,v]of tempos){if(x>=tk)break;s+=(x-lt)*tp/1e6/tpq;lt=x;tp=v}return s+(tk-lt)*tp/1e6/tpq};
+ return notes.map(o=>({s:sec(o.tick),e:sec(o.end),n:o.n,tr:o.tr}));}
+function freq(n){return 440*Math.pow(2,(n-69)/12)}
+function organ(note,when,len,trk){const g=ctx.createGain();const f=freq(note.n);
+ const parts=note.n<48?[[0.5,.5],[1,1],[2,.35]]:[[1,1],[2,.5],[3,.25],[4,.18],[0.5,.2]];
+ for(const[m,a]of parts){const o=ctx.createOscillator(),h=ctx.createGain();o.type='sine';o.frequency.value=f*m;h.gain.value=a*.12;o.connect(h);h.connect(g);o.start(when);o.stop(when+len+.08)}
+ g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(1,when+.012);g.gain.setValueAtTime(1,when+len);g.gain.linearRampToValueAtTime(0,when+len+.07);
+ g.connect(ctx.destination)}
+async function load(i){stop();cur=i;const it=ITEMS[i];
+ document.querySelectorAll('nav button').forEach((b,k)=>b.classList.toggle('on',k==i));
+ $('dl').href=it.midi;$('dl').download=it.midi.split('/').pop();
+ $('pages').innerHTML=it.pages.map(n=>`<img class="sheet" loading="lazy" alt="${it.name}, Seite ${n}" src="pages/p-${String(n).padStart(2,'0')}.jpg">`).join('');
+ $('st').textContent='Lade …';
+ const r=await fetch(it.midi);ev=parseMidi(await r.arrayBuffer());dur=Math.max(...ev.map(e=>e.e));off=0;
+ $('pos').value=0;$('st').textContent='0:00 / '+fmt(dur);}
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function sp(){return $('tempo').value/100}
+function start(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state=='suspended')ctx.resume();
+ const now=ctx.currentTime+.1,r=sp();t0=now-off/r;
+ for(const e of ev){if(e.e<off||!$('m'+(e.tr-1))?.checked)continue;
+  const s=Math.max(e.s,off);organ(e,t0+s/r,Math.max(.05,(e.e-s)/r),e.tr)}
+ playing=true;$('play').textContent='❚❚ Pause';
+ timer=setInterval(()=>{const p=(ctx.currentTime-t0)*r;if(p>=dur){stop();return}
+  $('pos').value=1000*p/dur;$('st').textContent=fmt(p)+' / '+fmt(dur);
+  const imgs=document.querySelectorAll('.sheet');const k=Math.min(imgs.length-1,Math.floor(p/dur*imgs.length));
+  if(k!=window._k){window._k=k;if(imgs.length>1)imgs[k].scrollIntoView({block:'nearest',behavior:'smooth'})}},150)}
+function pause(){if(!playing)return;off=(ctx.currentTime-t0)*sp();halt()}
+function halt(){clearInterval(timer);playing=false;$('play').textContent='▶ Abspielen';if(ctx){ctx.close();ctx=null}}
+function stop(){halt();off=0;window._k=-1;if($('pos')){$('pos').value=0;if(dur)$('st').textContent='0:00 / '+fmt(dur)}}
+$('play').onclick=()=>playing?pause():start();$('stop').onclick=stop;
+$('pos').oninput=()=>{const was=playing;if(was)pause();off=dur*$('pos').value/1000;$('st').textContent=fmt(off)+' / '+fmt(dur);if(was)start()};
+['m0','m1','m2','tempo'].forEach(id=>$(id).onchange=()=>{if(playing){pause();start()}});
+$('list').innerHTML=ITEMS.map((it,i)=>`<button>${it.name}</button>`).join('');
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>load(i));
+load(0);
+</script></body></html>
