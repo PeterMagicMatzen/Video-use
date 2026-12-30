@@ -1,0 +1,3 @@
+"Light compression" = "Lehká komprese"
+"Medium compression" = "Střední komprese"
+"Maximum compression" = "Maximální komprese"

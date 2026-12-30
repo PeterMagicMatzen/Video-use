@@ -1,0 +1,3 @@
+"Light compression" = "Lichte compressie"
+"Medium compression" = "Gemiddelde compressie"
+"Maximum compression" = "Maximale compressie"
