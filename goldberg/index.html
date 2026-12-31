@@ -13,7 +13,7 @@ nav button:hover{background:var(--line)}nav button.on{background:var(--ac);color
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .ctl button,.ctl a{font:inherit;border:1px solid var(--ac);background:var(--ac);color:var(--bg);padding:7px 14px;border-radius:6px;cursor:pointer;text-decoration:none}
-.ctl button.sec{background:none;color:var(--ac)}.ctl button:disabled{opacity:.5;cursor:default}label{color:var(--mut);font-size:.9rem;white-space:nowrap}
+.ctl button.sec{background:none;color:var(--ac)}.ctl button:disabled{opacity:.5;cursor:default}label{color:var(--mut);font-size:.9rem;white-space:nowrap}select{font:inherit;font-size:.9rem;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px}
 input[type=range]{flex:1;min-width:140px;accent-color:var(--ac)}
 .sheet{width:100%;display:block;background:#fff;border-radius:4px;margin:8px 0}
 #st{color:var(--mut);font-size:.9rem}footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--mut);font-size:.85rem}
@@ -29,17 +29,19 @@ footer a{color:var(--ac)}@media(max-width:760px){main{grid-template-columns:1fr}
   <label><input type="checkbox" id="m1" checked> Linke Hand</label>
   <label><input type="checkbox" id="m2" checked> Pedal</label>
   <label>Tempo <input type="range" id="tempo" min="50" max="150" value="100" style="min-width:90px;flex:none;width:90px"></label>
+  <label>Klang <select id="snd"><option value="kraeftig">Orgel kräftig</option><option value="sanft">Orgel sanft</option><option value="synth">Synthesizer</option></select></label>
   <a id="dl" download>MIDI laden</a></div>
  <div class="ctl"><input type="range" id="pos" min="0" max="1000" value="0"><span id="st">–</span></div>
  <div id="pages"></div>
 </section></main>
-<footer>Der Klang kommt hier aus einem einfachen Orgel-Synthesizer im Browser. Für echten Orgelklang die MIDI-Dateien in
+<footer>Orgelklang: Samples einer Pfeifenorgel aus <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a>
+(aufgenommen von Simon Dalzell/Ivy Audio, Versilian Studios, CC0), im Browser abgespielt. Für ein vollständiges Orgel-Sample-Set die MIDI-Dateien in
 <a href="../masterpiece/">Masterpiece</a> (Sample-Player, GPL-3.0, benötigt ein Orgel-Sample-Set auf dem Rechner) laden – Masterpiece selbst läuft nicht im Browser.<br>
 Notensatz: Knute Snortum (<a href="https://github.com/ksnortum/bach-goldberg">bach-goldberg</a>, CC BY-SA 4.0). Pedal: Christoph Keil (1. Teil), 2. Teil nach Middelschulte (B-Note 16760).
 Die Seitenanzeige folgt dem Fortschritt nur ungefähr.</footer>
 <script>
 const ITEMS=[{"name": "Aria", "midi": "midi/aria.mid", "pages": [1]}, {"name": "Variation 1", "midi": "midi/01.mid", "pages": [2, 3]}, {"name": "Variation 2", "midi": "midi/02.mid", "pages": [4, 5]}, {"name": "Variation 3", "midi": "midi/03.mid", "pages": [6, 7]}, {"name": "Variation 4", "midi": "midi/04.mid", "pages": [8]}, {"name": "Variation 5", "midi": "midi/05.mid", "pages": [9, 10]}, {"name": "Variation 6", "midi": "midi/06.mid", "pages": [11]}, {"name": "Variation 7", "midi": "midi/07.mid", "pages": [12]}, {"name": "Variation 8", "midi": "midi/08.mid", "pages": [13, 14]}, {"name": "Variation 9", "midi": "midi/09.mid", "pages": [15]}, {"name": "Variation 10", "midi": "midi/10.mid", "pages": [16]}, {"name": "Variation 11", "midi": "midi/11.mid", "pages": [17, 18]}, {"name": "Variation 12", "midi": "midi/12.mid", "pages": [19, 20]}, {"name": "Variation 13", "midi": "midi/13.mid", "pages": [21, 22, 23]}, {"name": "Variation 14", "midi": "midi/14.mid", "pages": [24, 25]}, {"name": "Variation 15", "midi": "midi/15.mid", "pages": [26, 27]}, {"name": "Variation 16", "midi": "midi/16.mid", "pages": [28, 29]}, {"name": "Variation 17", "midi": "midi/17.mid", "pages": [30, 31]}, {"name": "Variation 18", "midi": "midi/18.mid", "pages": [32]}, {"name": "Variation 19", "midi": "midi/19.mid", "pages": [33]}, {"name": "Variation 20", "midi": "midi/20.mid", "pages": [34, 35]}, {"name": "Variation 21", "midi": "midi/21.mid", "pages": [36, 37]}, {"name": "Variation 22", "midi": "midi/22.mid", "pages": [38]}, {"name": "Variation 23", "midi": "midi/23.mid", "pages": [39, 40]}, {"name": "Variation 24", "midi": "midi/24.mid", "pages": [41, 42]}, {"name": "Variation 25", "midi": "midi/25.mid", "pages": [43, 44, 45]}, {"name": "Variation 26", "midi": "midi/26.mid", "pages": [46, 47]}, {"name": "Variation 27", "midi": "midi/27.mid", "pages": [48, 49]}, {"name": "Variation 28", "midi": "midi/28.mid", "pages": [50, 51, 52]}, {"name": "Variation 29", "midi": "midi/29.mid", "pages": [53, 54]}, {"name": "Variation 30", "midi": "midi/30.mid", "pages": [55]}, {"name": "Aria da capo", "midi": "midi/aria.mid", "pages": [56]}];
-let cur=0,ev=[],dur=0,ctx=null,out=null,tg=[],t0=0,off=0,playing=false,timer=null,next=0,loadId=0,rate=1;
+let cur=0,ev=[],dur=0,ctx=null,master=null,sess=null,t0=0,off=0,playing=false,timer=null,next=0,loadId=0,rate=1,startId=0;
 const AHEAD=1.5;
 const $=id=>document.getElementById(id);
 function parseMidi(buf){const d=new DataView(buf);let p=0;const u32=()=>{const v=d.getUint32(p);p+=4;return v},u16=()=>{const v=d.getUint16(p);p+=2;return v};
@@ -56,12 +58,64 @@ function parseMidi(buf){const d=new DataView(buf);let p=0;const u32=()=>{const v
  tempos.sort((a,b)=>a[0]-b[0]);
  const sec=tk=>{let s=0,lt=0,tp=500000;for(const[x,v]of tempos){if(x>=tk)break;s+=(x-lt)*tp/1e6/tpq;lt=x;tp=v}return s+(tk-lt)*tp/1e6/tpq};
  return notes.map(o=>({s:sec(o.tick),e:sec(o.end),n:o.n,tr:o.tr})).sort((a,b)=>a.s-b.s);}
-function freq(n){return 440*Math.pow(2,(n-69)/12)}
-function organ(note,when,len){when=Math.max(when,ctx.currentTime);const g=ctx.createGain();const f=freq(note.n);
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const sp=()=>$('tempo').value/100, snd=()=>$('snd').value;
+
+// ---------- Orgel-Samples (VSCO 2 CE, CC0): Manual m36…m96 und Pedal p36…p66, alle 3 Halbtöne ----------
+const KEYS={m:[36,39,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84,87,90,93,96],p:[36,39,42,45,48,51,54,57,60,63,66]};
+const banks={};
+function loadBank(name){
+ if(banks[name])return banks[name];
+ const dc=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100);
+ const files=[].concat(...Object.entries(KEYS).map(([k,a])=>a.map(n=>k+n)));
+ const bank={m:{},p:{},done:0,total:files.length};
+ bank.ready=Promise.all(files.map(async f=>{const r=await fetch(`samples/${name}/${f}.mp3`);if(!r.ok)throw new Error('HTTP '+r.status);
+   const ab=await r.arrayBuffer();const buf=await new Promise((ok,no)=>dc.decodeAudioData(ab,ok,no));
+   bank[f[0]][+f.slice(1)]=buf;bank.done++;if(!playing&&snd()==name&&bank.done<bank.total)$('st').textContent=`Lade Orgelklang ${bank.done}/${bank.total} …`;}))
+  .then(()=>bank,err=>{delete banks[name];throw err});
+ return banks[name]=bank;}
+function getCtx(){
+ if(ctx)return ctx;
+ ctx=new (window.AudioContext||window.webkitAudioContext)();
+ // Gesamtweg: Stimmen → master → (trocken + kleiner Kirchenhall) → Kompressor → Ausgang
+ const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
+ master=ctx.createGain();master.gain.value=.8;master.connect(comp);
+ const len=Math.floor(ctx.sampleRate*2.5),ir=ctx.createBuffer(2,len,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+ const conv=ctx.createConvolver(),wet=ctx.createGain();conv.buffer=ir;wet.gain.value=.22;master.connect(conv);conv.connect(wet);wet.connect(comp);
+ return ctx}
+
+// Spur 1 = rechte Hand, 2 = linke Hand, 3 = Pedal; jede Spur hat einen eigenen Lautstärkeregler (Häkchen).
+const on=tr=>!!$('m'+(tr-1))?.checked;
+function mute(){if(sess)for(let tr=1;tr<=3;tr++)sess.tg[tr].gain.setTargetAtTime(on(tr)?1:0,ctx.currentTime,.01)}
+function track(node){sess.nodes.add(node);const s=sess;node.onended=()=>s.nodes.delete(node)}
+const XF=.25,FADE_IN=new Float32Array(32).map((_,i)=>Math.sin(i/31*Math.PI/2)),FADE_OUT=FADE_IN.slice().reverse();
+
+// Ein Ton aus Samples. Länger als das Sample (6 s) → nahtlos verlängert, indem der gehaltene Teil überblendet wiederholt wird.
+function sampleNote(note,when,len,bank){
+ const kind=note.tr==3?'p':'m',keys=KEYS[kind];
+ let kc=keys[0];for(const k of keys)if(Math.abs(k-note.n)<Math.abs(kc-note.n))kc=k;
+ const buf=bank[kind][kc],pr=Math.pow(2,(note.n-kc)/12),SEG=Math.min(buf.duration-.1,6.2),LOOP=2;
+ const dest=sess.tg[note.tr],end=when+len,vol=kind=='p'?.8:.9;
+ let t=when,o=0,first=true;
+ for(let guard=0;guard<100;guard++){
+  const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.playbackRate.value=pr;src.connect(g);g.connect(dest);track(src);
+  if(first)g.gain.setValueAtTime(vol,t);else{g.gain.setValueAtTime(0,t);g.gain.setValueCurveAtTime(FADE_IN.map(v=>v*vol),t,XF)}
+  const tEnd=t+(SEG-o)/pr;
+  if(tEnd>=end+.35){const tr=Math.max(end,t+(first?0:XF+.001));g.gain.setValueAtTime(vol,tr);g.gain.setTargetAtTime(0,tr,.07);src.start(t,o);src.stop(end+.6);return}
+  g.gain.setValueCurveAtTime(FADE_OUT.map(v=>v*vol),tEnd-XF,XF);src.start(t,o);src.stop(tEnd+.01);
+  t=tEnd-XF;o=LOOP;first=false}}
+// Einfacher Orgel-Synthesizer (Auswahl „Synthesizer“).
+function synthNote(note,when,len){const g=ctx.createGain(),f=440*Math.pow(2,(note.n-69)/12);
  const parts=note.n<48?[[0.5,.5],[1,1],[2,.35]]:[[1,1],[2,.5],[3,.25],[4,.18],[0.5,.2]];
- for(const[m,a]of parts){const o=ctx.createOscillator(),h=ctx.createGain();o.type='sine';o.frequency.value=f*m;h.gain.value=a*.12;o.connect(h);h.connect(g);o.start(when);o.stop(when+len+.08)}
+ for(const[m,a]of parts){const o=ctx.createOscillator(),h=ctx.createGain();o.type='sine';o.frequency.value=f*m;h.gain.value=a*.12;o.connect(h);h.connect(g);track(o);o.start(when);o.stop(when+len+.08)}
  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(1,when+.012);g.gain.setValueAtTime(1,when+len);g.gain.linearRampToValueAtTime(0,when+len+.07);
- g.connect(tg[note.tr]||out)}
+ g.connect(sess.tg[note.tr])}
+function play1(note,when,len){when=Math.max(when,ctx.currentTime);if(sess.bank)sampleNote(note,when,len,sess.bank);else synthNote(note,when,len)}
+// Noten nur kurz im Voraus planen (statt alle auf einmal): schont Handys.
+function pump(){const r=rate,lim=(ctx.currentTime+AHEAD-t0)*r;
+ while(next<ev.length&&ev[next].s<=lim){const e=ev[next++];play1(e,t0+e.s/r,Math.max(.05,(e.e-e.s)/r))}}
+
 async function load(i){stop();cur=i;const it=ITEMS[i],id=++loadId;
  document.querySelectorAll('nav button').forEach((b,k)=>b.classList.toggle('on',k==i));
  $('dl').href=it.midi;$('dl').download=it.midi.split('/').pop();
@@ -71,34 +125,36 @@ async function load(i){stop();cur=i;const it=ITEMS[i],id=++loadId;
   if(id!=loadId)return;ev=notes;dur=Math.max(0,...ev.map(e=>e.e));off=0;
   $('pos').value=0;$('st').textContent='0:00 / '+fmt(dur);$('play').disabled=!ev.length}
  catch(err){if(id==loadId)$('st').textContent='MIDI-Datei konnte nicht geladen werden ('+err.message+')'}}
-const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-function sp(){return $('tempo').value/100}
-// Spur 1 = rechte Hand, 2 = linke Hand, 3 = Pedal; jede Spur hat einen eigenen Lautstärkeregler (Häkchen).
-const on=tr=>!!$('m'+(tr-1))?.checked;
-function mute(){if(ctx)for(let tr=1;tr<=3;tr++)tg[tr].gain.setTargetAtTime(on(tr)?1:0,ctx.currentTime,.01)}
-// Noten nur kurz im Voraus planen (statt alle auf einmal): schont Handys.
-function pump(){const r=rate,lim=(ctx.currentTime+AHEAD-t0)*r;
- while(next<ev.length&&ev[next].s<=lim){const e=ev[next++];organ(e,t0+e.s/r,Math.max(.05,(e.e-e.s)/r))}}
-function start(){if(!ev.length)return;
+
+async function start(){if(!ev.length||playing)return;const id=++startId;
  if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(_){} // iPhone: auch bei Stummschalter
- ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state=='suspended')ctx.resume();
- const comp=ctx.createDynamicsCompressor();out=ctx.createGain();out.gain.value=.8;out.connect(comp);comp.connect(ctx.destination);
- for(let tr=1;tr<=3;tr++){tg[tr]=ctx.createGain();tg[tr].gain.value=on(tr)?1:0;tg[tr].connect(out)}
+ getCtx();if(ctx.state=='suspended')ctx.resume(); // im Klick aufrufen (iOS)
+ let bank=null;
+ if(snd()!='synth'){const b=loadBank(snd());
+  if(b.done<b.total){$('play').disabled=true;$('st').textContent=`Lade Orgelklang ${b.done}/${b.total} …`}
+  try{bank=await b.ready}catch(err){$('st').textContent='Orgelklang konnte nicht geladen werden ('+err.message+') – spiele Synthesizer';}
+  $('play').disabled=false;if(id!=startId||playing||!ev.length)return}
+ sess={bus:ctx.createGain(),tg:[],nodes:new Set(),bank};sess.bus.connect(master);
+ for(let tr=1;tr<=3;tr++){sess.tg[tr]=ctx.createGain();sess.tg[tr].gain.value=on(tr)?1:0;sess.tg[tr].connect(sess.bus)}
  const now=ctx.currentTime+.1,r=rate=sp();t0=now-off/r;next=0;
- while(next<ev.length&&ev[next].s<off){const e=ev[next++];if(e.e>off)organ(e,now,Math.max(.05,(e.e-off)/r))}
+ while(next<ev.length&&ev[next].s<off){const e=ev[next++];if(e.e>off)play1(e,now,Math.max(.05,(e.e-off)/r))}
  pump();playing=true;$('play').textContent='❚❚ Pause';
  timer=setInterval(()=>{const p=(ctx.currentTime-t0)*r;if(p>=dur){stop();return}pump();
-  $('pos').value=1000*p/dur;$('st').textContent=fmt(p)+' / '+fmt(dur);
+  $('pos').value=1000*p/dur;$('st').textContent=fmt(p)+' / '+fmt(dur)+(!sess.bank&&snd()!='synth'?' · Orgelklang nicht geladen, Synthesizer':'');
   const imgs=document.querySelectorAll('.sheet');const k=Math.min(imgs.length-1,Math.floor(p/dur*imgs.length));
   if(k!=window._k){window._k=k;if(imgs.length>1)imgs[k].scrollIntoView({block:'nearest',behavior:'smooth'})}},150)}
 function pause(){if(!playing)return;off=Math.max(0,(ctx.currentTime-t0)*rate);halt()}
-function halt(){clearInterval(timer);playing=false;$('play').textContent='▶ Abspielen';if(ctx){ctx.close();ctx=null}}
+function halt(){startId++;clearInterval(timer);playing=false;$('play').textContent='▶ Abspielen';
+ if(sess){const s=sess;sess=null;const t=ctx.currentTime;s.bus.gain.setTargetAtTime(0,t,.02);
+  setTimeout(()=>{for(const n of s.nodes)try{n.stop()}catch(_){}s.bus.disconnect()},150)}}
 function stop(){halt();off=0;window._k=-1;if($('pos')){$('pos').value=0;if(dur)$('st').textContent='0:00 / '+fmt(dur)}}
 $('play').onclick=()=>playing?pause():start();$('stop').onclick=stop;
 $('pos').oninput=()=>{const was=playing;if(was)pause();off=dur*$('pos').value/1000;$('st').textContent=fmt(off)+' / '+fmt(dur);if(was)start()};
 ['m0','m1','m2'].forEach(id=>$(id).onchange=mute);
 $('tempo').onchange=()=>{if(playing){pause();start()}};
+$('snd').onchange=()=>{if(snd()!='synth')loadBank(snd()).ready.catch(()=>{});if(playing){pause();start()}};
 $('list').innerHTML=ITEMS.map((it,i)=>`<button>${it.name}</button>`).join('');
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>load(i));
 load(0);
+loadBank(snd()).ready.catch(()=>{}); // Orgelklang schon im Hintergrund laden
 </script></body></html>

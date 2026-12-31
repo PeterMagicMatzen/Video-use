@@ -1,0 +1,12 @@
+Orgel-Samples für die Goldberg-Seite
+
+Quelle: VS Chamber Orchestra: Community Edition (VSCO 2 CE), Ordner Keys/Organ
+        https://github.com/sgossner/VSCO-2-CE
+Orgel aufgenommen von Simon Dalzell (Ivy Audio), Winter 2015/16, Versilian Studios LLC.
+Lizenz: CC0 1.0 Universal (Weitergabe ausdrücklich erlaubt; Nennung von Versilian Studios
+und Ivy Audio erwünscht). Die Samples sollen nicht einzeln verkauft werden.
+
+kraeftig/  = Loud  (Rode_Man3Open_*, Rode_Pedal_*)
+sanft/     = Quiet (NT5_Man3Quiet_*_rr1, NT5_PedalQuiet_*_rr1)
+m<Taste>.mp3 = Manual, p<Taste>.mp3 = Pedal (MIDI-Tastennummer laut den SFZ-Dateien des Projekts).
+Bearbeitung: Anfangsstille entfernt, auf 6,5 s gekürzt, Lautstärke angeglichen, MP3 128 kbit/s.
