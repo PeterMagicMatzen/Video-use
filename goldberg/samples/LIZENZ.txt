@@ -10,3 +10,10 @@ kraeftig/  = Loud  (Rode_Man3Open_*, Rode_Pedal_*)
 sanft/     = Quiet (NT5_Man3Quiet_*_rr1, NT5_PedalQuiet_*_rr1)
 m<Taste>.mp3 = Manual, p<Taste>.mp3 = Pedal (MIDI-Tastennummer laut den SFZ-Dateien des Projekts).
 Bearbeitung: Anfangsstille entfernt, auf 6,5 s gekürzt, Lautstärke angeglichen, MP3 128 kbit/s.
+
+----------------------------------------------------------------------
+eigene/  = eigene Aufnahmen des Seiteninhabers (Rechte beim Inhaber, nicht CC0)
+  hw/ = HW Principal 8'   sw/ = SW Principal 8'   p/ = P Contrabass 16'   u/ = P Untersatz 32'
+  <Taste>a.mp3 = Einschwingen + Halteteil (bis Loop-Ende, höchstens 3,5 s Loop), <Taste>r.mp3 = Ausklang (R3)
+  index.json: ls = Beginn des Loops in s (für die Verlängerung langer Töne), end = Ende des Halteteils
+  Jeder zweite Ton, Pedal zusätzlich F; Lautstärke je Register angeglichen, MP3 112 kbit/s, 48 kHz.
